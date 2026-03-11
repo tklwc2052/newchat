@@ -1,79 +1,55 @@
 <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
   <foreignObject width="100%" height="100%">
     <div xmlns="http://www.w3.org/1999/xhtml" style="height:100vh; background:#09090b; color:#fafafa; font-family:ui-sans-serif, system-ui; display:flex; flex-direction:column; margin:0;">
-      
       <div id="login-screen" style="position:absolute; inset:0; background:#09090b; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:100; gap:20px;">
         <h2 style="color:#22c55e;">ENTER_USERNAME</h2>
         <input id="username-input" type="text" placeholder="Your name..." style="background:#18181b; border:1px solid #27272a; color:white; padding:12px; border-radius:8px; width:250px; outline:none; text-align:center;" />
         <button onclick="saveUsername()" style="background:#22c55e; color:black; border:none; padding:10px 30px; border-radius:8px; font-weight:bold; cursor:pointer;">START_CHAT</button>
       </div>
-
       <div id="main-ui" style="display:none; flex-direction:column; height:100%;">
-        <div style="padding:15px; background:#18181b; border-bottom:1px solid #27272a; display:flex; justify-content:space-between; align-items:center;">
+        <div style="padding:15px; background:#18181b; border-bottom:1px solid #27272a; display:flex; justify-content:space-between;">
           <span style="font-weight:bold; color:#22c55e;">[#] GLOBAL_CHAT</span>
           <span id="user-display" style="font-size:12px; color:#71717a;"></span>
         </div>
-        
         <div id="chat-box" style="flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:10px;"></div>
-
         <div style="padding:20px; background:#18181b; display:flex; gap:10px;">
           <input id="msg-input" type="text" placeholder="Type a message..." style="flex:1; background:#09090b; border:1px solid #27272a; color:white; padding:12px; border-radius:8px; outline:none;" autocomplete="off" />
         </div>
       </div>
-
       <script src="https://cdn.jsdelivr.net/npm/ably@1/browser/static/ably.min.js"></script>
       <script type="text/javascript">
-        // <![CDATA[
         let currentUser = localStorage.getItem('chat_user');
-        
-        // Forced Polling mode to bypass WebSocket filters
-        const ably = new Ably.Realtime({
-            key: 'H9Hq3g.e7u10Q:EGnfhQ3As75IHb3d-C667jZzlYtitwd29fIeJCxmRgw',
-            transports: ['xhr_polling']
-        });
-        
-        const channel = ably.channels.get('main', { params: { rewind: '20' } });
-
-        if (currentUser) {
-            initChat();
-        }
-
+        const ably = new Ably.Realtime('CN46BA.ElxEyw:rksidXjJm8JVlQNkBLZW9T_7eKXdy7hwnIBBrVFyuRs');
+        const channel = ably.channels.get('main', { params: { rewind: '30' } });
+        if (currentUser) { initChat(); }
         function saveUsername() {
             const val = document.getElementById('username-input').value.trim();
-            if (val) {
-                localStorage.setItem('chat_user', val);
-                currentUser = val;
-                initChat();
-            }
+            if (val) { localStorage.setItem('chat_user', val); currentUser = val; initChat(); }
         }
-
         function initChat() {
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('main-ui').style.display = 'flex';
-            document.getElementById('user-display').innerText = `ID: ${currentUser}`;
-            
+            document.getElementById('user-display').innerText = `ID: \${currentUser}`;
             channel.subscribe('msg', (m) => {
                 const div = document.createElement('div');
                 const isMe = m.data.user === currentUser;
                 div.style.alignSelf = isMe ? "flex-end" : "flex-start";
                 div.style.maxWidth = "75%";
                 div.innerHTML = `
-                    <div style="font-size:10px; color:#71717a; margin-bottom:2px; text-align:${isMe ? 'right' : 'left'}">${m.data.user}</div>
-                    <div style="background:${isMe ? '#22c55e' : '#27272a'}; color:${isMe ? 'black' : 'white'}; padding:10px; border-radius:12px; font-size:14px; word-break:break-word;">${m.data.text}</div>
+                    <div style="font-size:10px; color:#71717a; margin-bottom:2px; text-align:\${isMe ? 'right' : 'left'}">\${m.data.user}</div>
+                    <div style="background:\${isMe ? '#22c55e' : '#27272a'}; color:\${isMe ? 'black' : 'white'}; padding:10px; border-radius:12px; font-size:14px; word-break:break-word;">\${m.data.text}</div>
                 `;
                 document.getElementById('chat-box').appendChild(div);
                 document.getElementById('chat-box').scrollTop = document.getElementById('chat-box').scrollHeight;
             });
         }
-
         const input = document.getElementById('msg-input');
         input.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter' && input.value.trim() !== "") {
+            if (e.key === 'Enter' &amp;&amp; input.value.trim() !== "") {
                 channel.publish('msg', { user: currentUser, text: input.value });
                 input.value = "";
             }
         });
-        // ]]>
       </script>
     </div>
   </foreignObject>
