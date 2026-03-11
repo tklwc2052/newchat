@@ -23,11 +23,17 @@
 
       <script src="https://cdn.jsdelivr.net/npm/ably@1/browser/static/ably.min.js"></script>
       <script type="text/javascript">
+        // <![CDATA[
         let currentUser = localStorage.getItem('chat_user');
-        const ably = new Ably.Realtime('H9Hq3g.e7u10Q:EGnfhQ3As75IHb3d-C667jZzlYtitwd29fIeJCxmRgw');
+        
+        // Forced Polling mode to bypass WebSocket filters
+        const ably = new Ably.Realtime({
+            key: 'H9Hq3g.e7u10Q:EGnfhQ3As75IHb3d-C667jZzlYtitwd29fIeJCxmRgw',
+            transports: ['xhr_polling']
+        });
+        
         const channel = ably.channels.get('main', { params: { rewind: '20' } });
 
-        // Check if user is already "logged in"
         if (currentUser) {
             initChat();
         }
@@ -44,31 +50,30 @@
         function initChat() {
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('main-ui').style.display = 'flex';
-            document.getElementById('user-display').innerText = `ID: \${currentUser}`;
+            document.getElementById('user-display').innerText = `ID: ${currentUser}`;
             
-            // Start listening for messages
             channel.subscribe('msg', (m) => {
                 const div = document.createElement('div');
                 const isMe = m.data.user === currentUser;
                 div.style.alignSelf = isMe ? "flex-end" : "flex-start";
                 div.style.maxWidth = "75%";
                 div.innerHTML = `
-                    <div style="font-size:10px; color:#71717a; margin-bottom:2px; text-align:\${isMe ? 'right' : 'left'}">\${m.data.user}</div>
-                    <div style="background:\${isMe ? '#22c55e' : '#27272a'}; color:\${isMe ? 'black' : 'white'}; padding:10px; border-radius:12px; font-size:14px; word-break:break-word;">\${m.data.text}</div>
+                    <div style="font-size:10px; color:#71717a; margin-bottom:2px; text-align:${isMe ? 'right' : 'left'}">${m.data.user}</div>
+                    <div style="background:${isMe ? '#22c55e' : '#27272a'}; color:${isMe ? 'black' : 'white'}; padding:10px; border-radius:12px; font-size:14px; word-break:break-word;">${m.data.text}</div>
                 `;
                 document.getElementById('chat-box').appendChild(div);
                 document.getElementById('chat-box').scrollTop = document.getElementById('chat-box').scrollHeight;
             });
         }
 
-        // Sending logic
         const input = document.getElementById('msg-input');
         input.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter' &amp;&amp; input.value.trim() !== "") {
+            if (e.key === 'Enter' && input.value.trim() !== "") {
                 channel.publish('msg', { user: currentUser, text: input.value });
                 input.value = "";
             }
         });
+        // ]]>
       </script>
     </div>
   </foreignObject>
